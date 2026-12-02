@@ -1,27 +1,20 @@
-import js from '@eslint/js'
-import globals from 'globals'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
-import { defineConfig, globalIgnores } from 'eslint/config'
+import cors from 'cors'
+import express from 'express'
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['/*.{js,jsx}'],
-    extends: [
-      js.configs.recommended,
-      reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
-    ],
-    languageOptions: {
-      globals: globals.browser,
-      parserOptions: { ecmaFeatures: { jsx: true } },
-    },
-  },
-    {
-    files: ['server//*.js'],
-    languageOptions: {
-      globals: globals.node,
-    },
-  },
-])
+const app = express()
+const port = process.env.PORT || 3000
+
+app.use(cors())
+app.use(express.json())
+
+app.get('/', (_req, res) => {
+  res.json({ message: 'Notes API is running' })
+})
+
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok' })
+})
+
+app.listen(port, () => {
+  console.log(`Server running at http://localhost:${port}`)
+})
