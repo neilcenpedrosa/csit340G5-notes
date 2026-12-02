@@ -1,20 +1,25 @@
-import cors from 'cors'
 import express from 'express'
+import cors from 'cors'
+import { createClient } from '@supabase/supabase-js'
+
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SECRET_KEY
+)
 
 const app = express()
-const port = process.env.PORT || 3000
 
-app.use(cors())
-app.use(express.json())
+app.use(cors({ origin: 'http://localhost:5174' }))
 
-app.get('/', (_req, res) => {
-  res.json({ message: 'Notes API is running' })
+app.get('/notes', async (req, res) => {
+  const { data, error } = await supabase.from('notes').select().order('id')
+  if (error) {
+    return res.status(500).json({ error: error.message })
+  }
+  res.json(data)
 })
 
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok' })
-})
-
-app.listen(port, () => {
-  console.log(`Server running at http://localhost:${port}`)
+app.listen(3000, (error) => {
+  if (error) throw error
+  console.log('Server running at http://localhost:3000')
 })
